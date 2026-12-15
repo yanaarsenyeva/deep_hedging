@@ -76,3 +76,21 @@ Open the generated `Report.html` locally for a report in Russian. The report nar
 [Scores](output/scores.csv) · [Annual results](output/annual.csv) · [Paired intervals](output/intervals.csv) · [Robustness](output/robustness.csv) · [Initial positions](output/positions.png)
 
 The historical design uses one hedging asset and early close-out. The original paper's Heston prices are outside the scope of this study. No simulated price paths are used. Repeated IV values in the early sample motivated excluding 2008–2010. Missing-window exclusions can introduce selection bias. Financing, early assignment, execution depth and timestamp mismatches remain limitations.
+
+## Code map
+
+| File | Role |
+|---|---|
+| prepare_spy.py | Download the upstream database and extract historical quotes |
+| run.py | Coordinate sample construction, model training and evaluation |
+| src/data_preparation.py | Align observations, remove invalid windows and scale features |
+| src/neural_network.py | Compute positions, differentiate CVaR and select Adam checkpoints |
+| src/risk_measures.py | Compute fractional-tail expected shortfall and evaluation metrics |
+| src/strategies.py | Apply the fixed band and compute net P&L with liquidation |
+| src/backtesting.py | Compare models across fees, years and robustness samples |
+| src/statistical_tests.py | Estimate paired HAC intervals and select disjoint windows |
+| report.py | Build figures and the HTML report |
+
+Run the checks from the repository root with `python -m unittest discover -s tests -v`.
+Seven unit tests run without quotes. Three integration tests need the local archive.
+The training loop also checks the analytical gradients by finite differences.
